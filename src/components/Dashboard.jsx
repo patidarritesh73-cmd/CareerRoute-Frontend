@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 function Dashboard() {
   const [jobs, setJobs] = useState([]);
 const [candidates, setCandidates] = useState([]);
+const [totalJobs, setTotalJobs] = useState(0);
+const [totalCandidates, setTotalCandidates] = useState(0);
 const [loading, setLoading] = useState(true);
 
 useEffect(() => {
@@ -13,8 +15,10 @@ useEffect(() => {
       const jobsData = await getJobs();
       const candidatesData = await getCandidates();
 
-      setJobs(jobsData);
-      setCandidates(candidatesData);
+      setJobs(jobsData.data);
+      setCandidates(candidatesData.data);
+setTotalJobs(jobsData.total);
+setTotalCandidates(candidatesData.total);
     } catch (error) {
       console.error("Failed to load dashboard:", error);
     } finally {
@@ -36,12 +40,12 @@ useEffect(() => {
         <div className="dashboard-stats">
           <div className="stat-card">
             <h2>Total Jobs</h2>
-            <p>{jobs.length}</p>
+            <p>{totalJobs}</p>
           </div>
 
           <div className="stat-card">
             <h2>Total Candidates</h2>
-            <p>{candidates.length}</p>
+            <p>{totalCandidates}</p>
           </div>
         </div>
         

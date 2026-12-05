@@ -19,7 +19,6 @@ function CandidateDetails() {
     name: "",
     email: "",
     phone: "",
-    position: "",
     experience: "",
     location: "",
     status: "Applied",
@@ -61,7 +60,6 @@ function CandidateDetails() {
       name: candidate.name || "",
       email: candidate.email || "",
       phone: candidate.phone || "",
-      position: candidate.position || "",
       experience: String(candidate.experience ?? ""),
       location: candidate.location || "",
       status: candidate.status || "Applied",
@@ -88,7 +86,6 @@ function CandidateDetails() {
       !formData.name.trim() ||
       !formData.email.trim() ||
       !formData.phone.trim() ||
-      !formData.position.trim() ||
       formData.experience === "" ||
       !formData.location.trim() ||
       !formData.status
@@ -137,7 +134,6 @@ function CandidateDetails() {
           name: formData.name.trim(),
           email: formData.email.trim(),
           phone: formData.phone.trim(),
-          position: formData.position.trim(),
           experience,
           location: formData.location.trim(),
         }
@@ -219,17 +215,6 @@ function CandidateDetails() {
           </div>
 
           <div>
-            <label htmlFor="position">Position</label>
-            <input
-              id="position"
-              name="position"
-              value={formData.position}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div>
             <label htmlFor="experience">Experience (years)</label>
             <input
               id="experience"
@@ -264,9 +249,10 @@ function CandidateDetails() {
               required
             >
               <option value="Applied">Applied</option>
-              <option value="Interview">Interview</option>
-              <option value="Selected">Selected</option>
-              <option value="Rejected">Rejected</option>
+<option value="Shortlisted">Shortlisted</option>
+<option value="Interview">Interview</option>
+<option value="Hired">Hired</option>
+<option value="Rejected">Rejected</option>
             </select>
           </div>
 
@@ -290,12 +276,16 @@ function CandidateDetails() {
           <h1>{candidate.name}</h1>
           <p>Email: {candidate.email}</p>
           <p>Phone: {candidate.phone}</p>
-          <p>Position: {candidate.position}</p>
           <p>Experience: {candidate.experience} years</p>
           <p>Location: {candidate.location}</p>
           <p>Status: {candidate.status}</p>
           <p>Skills: {candidate.skills?.join(", ")}</p>
-          <p>Applied Date: {candidate.appliedDate}</p>
+          <p>
+  Created Date:{" "}
+  {candidate.createdAt
+    ? new Date(candidate.createdAt).toLocaleDateString("en-IN")
+    : "N/A"}
+</p>
 
           <button type="button" onClick={handleEdit}>
             Edit Candidate

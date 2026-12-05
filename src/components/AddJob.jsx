@@ -1,14 +1,14 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createJob } from "../services/jobService";
-
+import { getCompanies } from "../services/companyService";
 function AddJob() {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
   title: "",
-  company: "",
+  companyId: "",
   location: "",
   employmentType: "Full-time",
   experienceMin: "",
@@ -21,6 +21,24 @@ function AddJob() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [companies, setCompanies] = useState([]);
+const [companiesLoading, setCompaniesLoading] = useState(true);
+const [companyError, setCompanyError] = useState("");
+
+useEffect(() => {
+  async function loadCompanies() {
+    try {
+      const data = await getCompanies();
+      setCompanies(data);
+    } catch (err) {
+      setCompanyError(err.message || "Failed to load companies.");
+    } finally {
+      setCompaniesLoading(false);
+    }
+  }
+
+  loadCompanies();
+}, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -37,7 +55,7 @@ function AddJob() {
 
     if (
       !formData.title.trim() ||
-      !formData.company.trim() ||
+      !formData.companyId ||
       !formData.location.trim() ||
       !formData.experienceMin ||
 !formData.experienceMax ||
@@ -54,7 +72,7 @@ if (
   experienceMax < experienceMin ||
   experienceMax > 50
 ) {
-  setError("Please enter a valid experience range (0–50 years).");
+  setError("Please enter a valid experience range (0 to 50 years).");
   return;
 }
 const salaryMin = Number(formData.salaryMin);
@@ -75,27 +93,22 @@ if (
 
    const jobData = {
   title: formData.title.trim(),
-  company: formData.company.trim(),
+  companyId: formData.companyId,
   location: formData.location.trim(),
   employmentType: formData.employmentType,
 
-  experience: {
-    min: experienceMin,
-    max: experienceMax,
-  },
+  experienceMin,
+  experienceMax,
 
-  salary: {
-    min: salaryMin,
-    max: salaryMax,
-    currency: "INR",
-  },
+  salaryMin,
+  salaryMax,
 
   skills: formData.skills
     .split(",")
     .map((skill) => skill.trim())
     .filter(Boolean),
 
-  description: formData.description.trim(),
+    description: formData.description.trim(),
 };
     setLoading(true);
 
@@ -126,14 +139,32 @@ if (
           required
         />
 
-        <label htmlFor="company">Company *</label>
-        <input
-          id="company"
-          name="company"
-          value={formData.company}
-          onChange={handleChange}
-          required
-        />
+       <label htmlFor="companyId">Company *</label>
+
+<select
+  id="companyId"
+  name="companyId"
+  value={formData.companyId}
+  onChange={handleChange}
+  required
+  disabled={companiesLoading || companies.length === 0}
+>
+  <option value="">
+    {companiesLoading ? "Loading companies..." : "Select Company"}
+  </option>
+
+  {companies.map((company) => (
+    <option key={company._id} value={company._id}>
+      {company.name}
+    </option>
+  ))}
+</select>
+
+{companyError && <p role="alert">{companyError}</p>}
+
+{!companiesLoading && companies.length === 0 && (
+  <p>No companies available. Please add a company first.</p>
+)}
 
         <label htmlFor="location">Location *</label>
         <input
@@ -155,6 +186,7 @@ if (
           <option value="Part-time">Part-time</option>
           <option value="Internship">Internship</option>
           <option value="Contract">Contract</option>
+          <option value="Freelance">Freelance</option>
         </select>
 
         <label htmlFor="experienceMin">Minimum Experience (years) *</label>
@@ -183,7 +215,7 @@ if (
   required
 />
 
-        <label htmlFor="salaryMin">Minimum Salary (₹ per year) *</label>
+        <label htmlFor="salaryMin">Minimum Salary (INR per year) *</label>
 <input
   id="salaryMin"
   name="salaryMin"
@@ -194,7 +226,7 @@ if (
   required
 />
 
-<label htmlFor="salaryMax">Maximum Salary (₹ per year) *</label>
+<label htmlFor="salaryMax">Maximum Salary (INR per year) *</label>
 <input
   id="salaryMax"
   name="salaryMax"

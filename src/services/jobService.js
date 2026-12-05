@@ -1,7 +1,14 @@
 import API_BASE_URL from "../config/api";
-export async function getJobs() {
+function getAuthHeaders() {
+  const token = localStorage.getItem("careerconnect_token");
+
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+}
+export async function getJobs(page = 1, limit = 10) {
   const response = await fetch(
-    `${API_BASE_URL}/jobs`
+    `${API_BASE_URL}/jobs?page=${page}&limit=${limit}`
   );
 
   if (!response.ok) {
@@ -10,7 +17,7 @@ export async function getJobs() {
 
   const result = await response.json();
 
-  return result.data;
+  return result;
 }
 
 
@@ -36,8 +43,9 @@ export async function createJob(jobData) {
     {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-      },
+  "Content-Type": "application/json",
+  ...getAuthHeaders(),
+},
       body: JSON.stringify(jobData),
     }
   );
@@ -58,9 +66,10 @@ export async function updateJob(jobId, updatedData) {
     `${API_BASE_URL}/jobs/${jobId}`,
     {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+     headers: {
+  "Content-Type": "application/json",
+  ...getAuthHeaders(),
+},
       body: JSON.stringify(updatedData),
     }
   );
@@ -81,6 +90,7 @@ export async function deleteJob(jobId) {
     `${API_BASE_URL}/jobs/${jobId}`,
     {
       method: "DELETE",
+headers: getAuthHeaders(),
     }
   );
 

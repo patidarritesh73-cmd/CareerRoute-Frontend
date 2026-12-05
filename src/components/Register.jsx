@@ -1,14 +1,20 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { registerUser } from "../services/authService";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -19,20 +25,42 @@ function Register() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
 
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match.");
+    if (formData.password.length < 8) {
+      setError("Password must contain at least 8 characters.");
       return;
     }
 
-    alert("Registration form submitted. Account creation is not connected yet.");
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await registerUser({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      navigate("/login");
+    } catch (err) {
+      setError(err.message || "Registration failed.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <div className="auth-page">
       <h1>Register</h1>
+
+      {error && <p role="alert">{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -67,7 +95,7 @@ function Register() {
             type="password"
             value={formData.password}
             onChange={handleChange}
-            minLength={6}
+            minLength={8}
             required
           />
         </div>
@@ -80,12 +108,14 @@ function Register() {
             type="password"
             value={formData.confirmPassword}
             onChange={handleChange}
-            minLength={6}
+            minLength={8}
             required
           />
         </div>
 
-        <button type="submit">Create Account</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating Account..." : "Create Account"}
+        </button>
       </form>
 
       <p>

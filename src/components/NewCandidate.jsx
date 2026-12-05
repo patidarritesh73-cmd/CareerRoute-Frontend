@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { createCandidate } from "../services/candidateService";
-
+import { createApplication } from "../services/applicationService";
 function NewCandidate() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -11,11 +11,11 @@ function NewCandidate() {
     name: "",
     email: "",
     phone: "",
-    position: searchParams.get("position") || "",
     experience: "",
     location: "",
   });
-
+  const jobId = searchParams.get("jobId");
+const [createdCandidateId, setCreatedCandidateId] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -28,66 +28,86 @@ function NewCandidate() {
     }));
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setError("");
+  
+async function handleSubmit(event) {
+  event.preventDefault();
+  setError("");
 
-    if (
-      !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.position.trim() ||
-      formData.experience === "" ||
-      !formData.location.trim()
-    ) {
-      setError("Please fill in all fields.");
-      return;
-    }
+  if (
+    !formData.name.trim() ||
+    !formData.email.trim() ||
+    !formData.phone.trim() ||
+    formData.experience === "" ||
+    !formData.location.trim()
+  ) {
+    setError("Please fill in all fields.");
+    return;
+  }
 
-    if (formData.name.trim().length < 2) {
-      setError("Name must contain at least 2 characters.");
-      return;
-    }
+  if (formData.name.trim().length < 2) {
+    setError("Name must contain at least 2 characters.");
+    return;
+  }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    setError("Please enter a valid email address.");
+    return;
+  }
 
-    if (!/^\d{10}$/.test(formData.phone)) {
-      setError("Phone number must contain exactly 10 digits.");
-      return;
-    }
+  if (!/^\d{10}$/.test(formData.phone)) {
+    setError("Phone number must contain exactly 10 digits.");
+    return;
+  }
 
-    if (
-      !Number.isFinite(Number(formData.experience)) ||
-      Number(formData.experience) < 0 ||
-      Number(formData.experience) > 50
-    ) {
-      setError("Experience must be between 0 and 50 years.");
-      return;
-    }
+  if (
+    !Number.isFinite(Number(formData.experience)) ||
+    Number(formData.experience) < 0 ||
+    Number(formData.experience) > 50
+  ) {
+    setError("Experience must be between 0 and 50 years.");
+    return;
+  }
 
-    try {
-      setSaving(true);
+  let candidateId = createdCandidateId;
 
-      await createCandidate({
-        ...formData,
+  try {
+    setSaving(true);
+
+    // Create candidate only if it does not already exist
+    if (!candidateId) {
+      const candidate = await createCandidate({
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-        position: formData.position.trim(),
         experience: Number(formData.experience),
         location: formData.location.trim(),
       });
 
-      navigate("/candidates");
-    } catch (err) {
-      setError(err.message || "Failed to add candidate.");
-    } finally {
-      setSaving(false);
+      candidateId = candidate._id;
+      setCreatedCandidateId(candidateId);
     }
+
+    // Create job application when jobId is available
+    if (jobId) {
+      await createApplication({
+        candidateId,
+        jobId,
+      });
+    }
+
+    navigate("/candidates");
+  } catch (err) {
+    if (candidateId && jobId) {
+      setError(
+        `Candidate created, but application submission failed: ${err.message}. Click the submit button again to retry.`
+      );
+    } else {
+      setError(err.message || "Failed to add candidate.");
+    }
+  } finally {
+    setSaving(false);
   }
+}
 
   return (
     <div>
@@ -132,17 +152,6 @@ function NewCandidate() {
         </div>
 
         <div>
-          <label htmlFor="position">Position</label>
-          <input
-            id="position"
-            name="position"
-            value={formData.position}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div>
           <label htmlFor="experience">Experience (years)</label>
           <input
             id="experience"
@@ -168,7 +177,7 @@ function NewCandidate() {
         </div>
 
         <button type="submit" disabled={saving}>
-          {saving ? "Adding Candidate..." : "Add Candidate"}
+         {saving ? "Submitting..." : jobId ? "Submit Application" : "Add Candidate"}
         </button>
 
         <button

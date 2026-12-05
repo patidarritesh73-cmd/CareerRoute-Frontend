@@ -1,4 +1,4 @@
-
+import Applications from "./components/Applications";
 import {
   BrowserRouter,
   Routes,
@@ -19,7 +19,7 @@ import NewCandidate from "./components/NewCandidate";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import NotFound from "./components/NotFound";
-
+import ProtectedRoute from "./components/ProtectedRoute";
 function App() {
   return (
     <BrowserRouter>
@@ -28,6 +28,8 @@ function App() {
         <Link to="/dashboard">Dashboard</Link>{" | "}
         <Link to="/jobs">Jobs</Link>{" | "}
         <Link to="/candidates">Candidates</Link>{" | "}
+        {" | "}
+<Link to="/applications">Applications</Link>
         <Link to="/candidates/new">New Candidate</Link>{" | "}
         <Link to="/login">Login</Link>{" | "}
         <Link to="/register">Register</Link>
@@ -38,25 +40,66 @@ function App() {
       <Routes>
         {/* Home and Dashboard */}
         <Route path="/" element={<Home />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route
+  path="/dashboard"
+  element={
+    <ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>
+  }
+/>
 
         {/* Jobs */}
         <Route path="/jobs" element={<Jobs />} />
-        <Route path="/jobs/new" element={<AddJob />} />
-        <Route path="/jobs/:jobId/edit" element={<EditJob />} />
+        <Route
+  path="/jobs/new"
+  element={
+    <ProtectedRoute allowedRoles={["recruiter", "admin"]}>
+      <AddJob />
+    </ProtectedRoute>
+  }
+/>
+        <Route
+  path="/jobs/:jobId/edit"
+  element={
+    <ProtectedRoute allowedRoles={["recruiter", "admin"]}>
+      <EditJob />
+    </ProtectedRoute>
+  }
+/>
         <Route path="/jobs/:jobId" element={<JobDetails />} />
         
         
         {/* Candidates */}
-        <Route path="/candidates" element={<Candidates />} />
+       <Route
+  path="/candidates"
+  element={
+    <ProtectedRoute allowedRoles={["recruiter", "admin"]}>
+      <Candidates />
+    </ProtectedRoute>
+  }
+/>
+{/* Applications */}
+<Route
+  path="/applications"
+  element={
+    <ProtectedRoute allowedRoles={["recruiter", "admin"]}>
+      <Applications />
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/candidates/new"
           element={<NewCandidate />}
         />
         <Route
-          path="/candidates/:candidateId"
-          element={<CandidateDetails />}
-        />
+  path="/candidates/:candidateId"
+  element={
+    <ProtectedRoute allowedRoles={["recruiter", "admin"]}>
+      <CandidateDetails />
+    </ProtectedRoute>
+  }
+/>
 
         {/* Authentication */}
         <Route path="/login" element={<Login />} />

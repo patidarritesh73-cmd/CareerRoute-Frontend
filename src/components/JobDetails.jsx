@@ -45,7 +45,7 @@ function JobDetails() {
 
   function handleApply() {
   navigate(
-    `/candidates/new?position=${encodeURIComponent(job.title)}`
+    `/candidates/new?jobId=${encodeURIComponent(job._id)}`
   );
 }
 
@@ -75,14 +75,18 @@ function JobDetails() {
     <div className="job-details">
       <h1>{job.title}</h1>
 
-      <p>Company: {job.company}</p>
+      <p>Company: {job.companyId?.name || "N/A"}</p>
       <p>Location: {job.location}</p>
       <p>Employment Type: {job.employmentType}</p>
       <p>
-  Experience: {job.experience?.min} - {job.experience?.max} years
+  Experience: {job.experienceMin ?? "N/A"} -{" "}
+  {job.experienceMax ?? "N/A"} years
 </p>
       <p>
-  Salary: {job.salary?.min} - {job.salary?.max} LPA
+  Salary:{" "}
+  {job.salaryMin != null && job.salaryMax != null
+    ? `${new Intl.NumberFormat("en-IN").format(job.salaryMin)} - ${new Intl.NumberFormat("en-IN").format(job.salaryMax)} INR per year`
+    : "Not specified"}
 </p>
       <p>Skills: {job.skills?.join(", ")}</p>
       <p>Description: {job.description}</p>

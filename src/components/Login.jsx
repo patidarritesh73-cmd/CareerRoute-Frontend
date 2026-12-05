@@ -1,25 +1,52 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../services/authService";
 
 function Login() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
 
     if (!email.trim() || !password) {
-      alert("Please enter email and password.");
+      setError("Please enter email and password.");
       return;
     }
 
-    alert("Login form submitted. Authentication is not connected yet.");
+    try {
+      setLoading(true);
+
+      const result = await loginUser({
+        email: email.trim(),
+        password,
+      });
+
+      localStorage.setItem("careerconnect_token", result.token);
+      localStorage.setItem(
+        "careerconnect_user",
+        JSON.stringify(result.data)
+      );
+
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Login failed.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <div className="auth-page">
       <h1>Login</h1>
+
+      {error && <p role="alert">{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -44,7 +71,9 @@ function Login() {
           />
         </div>
 
-        <button type="submit">Login</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
       </form>
 
       <p>
@@ -55,4 +84,3 @@ function Login() {
 }
 
 export default Login;
-

@@ -1,8 +1,18 @@
 import API_BASE_URL from "../config/api";
-export async function getCandidates() {
+function getAuthHeaders() {
+  const token = localStorage.getItem("careerconnect_token");
+
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+}
+export async function getCandidates(page = 1, limit = 10) {
   const response = await fetch(
-    `${API_BASE_URL}/candidates`
-  );
+  `${API_BASE_URL}/candidates?page=${page}&limit=${limit}`,
+  {
+    headers: getAuthHeaders(),
+  }
+);
 
   if (!response.ok) {
     throw new Error("Failed to fetch candidates");
@@ -10,13 +20,16 @@ export async function getCandidates() {
 
   const result = await response.json();
 
-  return result.data;
+  return result;
 }
 
 export async function getCandidateById(candidateId) {
-  const response = await fetch(
-   `${API_BASE_URL}/candidates/${candidateId}`
-  );
+ const response = await fetch(
+  `${API_BASE_URL}/candidates/${candidateId}`,
+  {
+    headers: getAuthHeaders(),
+  }
+);
 
   const result = await response.json();
 
@@ -58,8 +71,9 @@ export async function updateCandidate(candidateId, updatedData) {
     {
       method: "PUT",
       headers: {
-        "Content-Type": "application/json",
-      },
+  "Content-Type": "application/json",
+  ...getAuthHeaders(),
+},
       body: JSON.stringify(updatedData),
     }
   );
@@ -78,8 +92,9 @@ export async function deleteCandidate(candidateId) {
   const response = await fetch(
     `${API_BASE_URL}/candidates/${candidateId}`,
     {
-      method: "DELETE",
-    }
+  method: "DELETE",
+  headers: getAuthHeaders(),
+}
   );
 
   const result = await response.json();

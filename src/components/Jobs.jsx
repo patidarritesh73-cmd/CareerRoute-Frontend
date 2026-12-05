@@ -4,6 +4,15 @@ import JobCard from "./JobCard";
 import { deleteJob, getJobs } from "../services/jobService";
 function Jobs() {
   const [jobs, setJobs] = useState([]);
+  const userData = localStorage.getItem("careerconnect_user");
+const user = userData ? JSON.parse(userData) : null;
+
+const canManageJobs =
+  user && ["recruiter", "admin"].includes(user.role);
+const [totalJobs, setTotalJobs] = useState(0);
+const [currentPage, setCurrentPage] = useState(1);
+const [totalPages, setTotalPages] = useState(1);
+const limit = 10;
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
 const [deletingJobId, setDeletingJobId] = useState(null);
@@ -15,8 +24,10 @@ useEffect(() => {
       setLoading(true);
       setError("");
 
-      const data = await getJobs();
-      setJobs(data);
+      const response = await getJobs(currentPage, limit);
+setJobs(response.data);
+setTotalJobs(response.total);
+setTotalPages(response.pagination.totalPages);
     } catch (err) {
       setError(err.message || "Failed to load jobs.");
     } finally {
@@ -25,7 +36,7 @@ useEffect(() => {
   }
 
   fetchJobs();
-}, []);
+}, [currentPage]);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("ALL");
@@ -45,8 +56,10 @@ useEffect(() => {
 
     await deleteJob(jobId);
 
-    const updatedJobs = await getJobs();
-    setJobs(updatedJobs);
+    const response = await getJobs(currentPage, limit);
+setJobs(response.data);
+setTotalJobs(response.total);
+setTotalPages(response.pagination.totalPages);
   } catch (error) {
     setDeleteError(error.message || "Failed to delete job.");
   } finally {
@@ -56,7 +69,7 @@ useEffect(() => {
 
   const filteredJobs = jobs.filter((job) => {
     const title = (job.title || "").toLowerCase();
-    const company = (job.company || "").toLowerCase();
+    const company = (job.companyId?.name || "").toLowerCase();
     const search = searchTerm.toLowerCase();
 
     const matchesSearch =
@@ -73,9 +86,11 @@ useEffect(() => {
     <div>
       <h1>Available Jobs</h1>
 
-      <Link to="/jobs/new">
-  + Add Job
-</Link>
+      {canManageJobs && (
+  <Link to="/jobs/new">
+    + Add Job
+  </Link>
+)}
 
        {loading && <p>Loading jobs...</p>}
 
@@ -106,13 +121,32 @@ useEffect(() => {
       ) : (
         filteredJobs.map((job) => (
   <JobCard
-  key={job.id}
+  key={job._id}
   job={job}
   onDelete={handleDeleteJob}
-  deleting={deletingJobId === job.id}
+  deleting={deletingJobId === job._id}
 />
 ))
       )}
+      <div>
+  <button
+    onClick={() => setCurrentPage((page) => page - 1)}
+    disabled={currentPage === 1 || loading}
+  >
+    Previous
+  </button>
+
+  <span>
+    {" "}Page {currentPage} of {totalPages}{" "}
+  </span>
+
+  <button
+    onClick={() => setCurrentPage((page) => page + 1)}
+    disabled={currentPage === totalPages || loading}
+  >
+    Next
+  </button>
+</div>
     </div>
   );
 }

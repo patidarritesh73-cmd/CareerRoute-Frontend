@@ -2,41 +2,51 @@
 import { Link } from "react-router-dom";
 
 function JobCard({ job, onDelete, deleting }) {
+    const userData = localStorage.getItem("careerconnect_user");
+  const user = userData ? JSON.parse(userData) : null;
+
+  const canManageJobs =
+    user && ["recruiter", "admin"].includes(user.role);
   return (
     <div className="job-card">
       <h2>{job.title}</h2>
-      <p>Company: {job.company}</p>
+      <p>Company: {job.companyId?.name || "N/A"}</p>
       <p>Location: {job.location}</p>
       <p>
-  Experience: {job.experience?.min ?? "N/A"} -{" "}
-  {job.experience?.max ?? "N/A"} years
+  Experience: {job.experienceMin ?? "N/A"} -{" "}
+  {job.experienceMax ?? "N/A"} years
 </p>
 
 <p>
-  Salary: {job.salary?.min != null && job.salary?.max != null
-    ? `${new Intl.NumberFormat("en-IN").format(job.salary.min)} - ${new Intl.NumberFormat("en-IN").format(job.salary.max)} ${job.salary.currency || "INR"}`
+  Salary: {job.salaryMin != null && job.salaryMax != null
+    ? `${new Intl.NumberFormat("en-IN").format(job.salaryMin)} - ${new Intl.NumberFormat("en-IN").format(job.salaryMax)} INR`
     : "Not specified"}
 </p>
 
-      <Link to={`/jobs/${job.id}`}>
+      <Link to={`/jobs/${job._id}`}>
         View Details
       </Link>
 
       {" | "}
 
-      <Link to={`/jobs/${job.id}/edit`}>
-        Edit Job
-      </Link>
+            {canManageJobs && (
+        <>
+          {" | "}
+          <Link to={`/jobs/${job._id}/edit`}>
+            Edit Job
+          </Link>
 
-      {" | "}
+          {" | "}
 
-     <button
-  type="button"
-  disabled={deleting}
-  onClick={() => onDelete(job.id)}
->
-  {deleting ? "Deleting..." : "Delete Job"}
-</button>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => onDelete(job._id)}
+          >
+            {deleting ? "Deleting..." : "Delete Job"}
+          </button>
+        </>
+      )}
     </div>
   );
 }

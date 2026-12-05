@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getJobById, updateJob } from "../services/jobService";
+import { getCompanies } from "../services/companyService";
 
 function EditJob() {
   const { jobId } = useParams();
@@ -10,6 +11,9 @@ function EditJob() {
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [companies, setCompanies] = useState([]);
+const [companiesLoading, setCompaniesLoading] = useState(true);
+const [companyError, setCompanyError] = useState("");
 
   useEffect(() => {
     async function fetchJob() {
@@ -19,11 +23,19 @@ function EditJob() {
 
         const job = await getJobById(jobId);
         setFormData({
-          ...job,
-          skills: Array.isArray(job.skills)
-            ? job.skills.join(", ")
-            : job.skills || "",
-        });
+  title: job.title || "",
+  companyId: job.companyId?._id || job.companyId || "",
+  location: job.location || "",
+  employmentType: job.employmentType || "Full-time",
+  experienceMin: job.experienceMin ?? "",
+  experienceMax: job.experienceMax ?? "",
+  salaryMin: job.salaryMin ?? "",
+  salaryMax: job.salaryMax ?? "",
+  skills: Array.isArray(job.skills)
+    ? job.skills.join(", ")
+    : "",
+  description: job.description || "",
+});
       } catch (err) {
         setError(err.message || "Failed to load job.");
       } finally {
@@ -33,6 +45,21 @@ function EditJob() {
 
     fetchJob();
   }, [jobId]);
+  
+  useEffect(() => {
+  async function loadCompanies() {
+    try {
+      const data = await getCompanies();
+      setCompanies(data);
+    } catch (err) {
+      setCompanyError(err.message || "Failed to load companies.");
+    } finally {
+      setCompaniesLoading(false);
+    }
+  }
+
+  loadCompanies();
+}, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -48,33 +75,51 @@ function EditJob() {
 
   if (
     !formData.title.trim() ||
-    !formData.company.trim() ||
+    !formData.companyId ||
     !formData.location.trim() ||
-    !String(formData.experience).trim() ||
+    formData.experienceMin === "" ||
+    formData.experienceMax === "" ||
     !formData.description.trim()
   ) {
     setError("Please fill in all required fields.");
     return;
   }
 
- const experience = Number(formData.experience);
+  const experienceMin = Number(formData.experienceMin);
+  const experienceMax = Number(formData.experienceMax);
+  const salaryMin = Number(formData.salaryMin);
+  const salaryMax = Number(formData.salaryMax);
 
-if (
-  !Number.isFinite(experience) ||
-  experience < 0 ||
-  experience > 50
-) {
-  setError("Experience must be between 0 and 50 years.");
-  return;
-}
+  if (
+    !Number.isFinite(experienceMin) ||
+    !Number.isFinite(experienceMax) ||
+    experienceMin < 0 ||
+    experienceMax < experienceMin ||
+    experienceMax > 50
+  ) {
+    setError("Please enter a valid experience range.");
+    return;
+  }
+
+  if (
+    !Number.isFinite(salaryMin) ||
+    !Number.isFinite(salaryMax) ||
+    salaryMin < 0 ||
+    salaryMax < salaryMin
+  ) {
+    setError("Please enter a valid salary range.");
+    return;
+  }
 
   const updatedData = {
-    ...formData,
     title: formData.title.trim(),
-    company: formData.company.trim(),
+    companyId: formData.companyId,
     location: formData.location.trim(),
-    experience,
-    salary: String(formData.salary || "").trim(),
+    employmentType: formData.employmentType,
+    experienceMin,
+    experienceMax,
+    salaryMin,
+    salaryMax,
     skills: String(formData.skills || "")
       .split(",")
       .map((skill) => skill.trim())
@@ -83,14 +128,14 @@ if (
   };
 
   try {
-  setLoading(true);
-  await updateJob(jobId, updatedData);
-  navigate("/jobs");
-} catch (err) {
-  setError(err.message || "Failed to update job.");
-} finally {
-  setLoading(false);
-}
+    setLoading(true);
+    await updateJob(jobId, updatedData);
+    navigate("/jobs");
+  } catch (err) {
+    setError(err.message || "Failed to update job.");
+  } finally {
+    setLoading(false);
+  }
 }
 
   if (loading) {
@@ -126,14 +171,28 @@ if (
           required
         />
 
-        <label htmlFor="company">Company</label>
-        <input
-          id="company"
-          name="company"
-          value={formData.company || ""}
-          onChange={handleChange}
-          required
-        />
+        <label htmlFor="companyId">Company *</label>
+
+<select
+  id="companyId"
+  name="companyId"
+  value={formData.companyId || ""}
+  onChange={handleChange}
+  required
+  disabled={companiesLoading || companies.length === 0}
+>
+  <option value="">
+    {companiesLoading ? "Loading companies..." : "Select Company"}
+  </option>
+
+  {companies.map((company) => (
+    <option key={company._id} value={company._id}>
+      {company.name}
+    </option>
+  ))}
+</select>
+
+{companyError && <p role="alert">{companyError}</p>}
 
         <label htmlFor="location">Location</label>
         <input
@@ -155,27 +214,42 @@ if (
           <option value="Part-time">Part-time</option>
           <option value="Internship">Internship</option>
           <option value="Contract">Contract</option>
+          <option value="Freelance">Freelance</option>
         </select>
 
         <label htmlFor="experience">Experience (years)</label>
-        <input
-          id="experience"
-          name="experience"
-          type="number"
-          min="0"
-          step="0.5"
-          value={formData.experience ?? ""}
-          onChange={handleChange}
-          required
-        />
+<input
+  id="experience"
+  name="experience"
+  type="number"
+  min="0"
+  step="0.5"
+  value={formData.experience ?? ""}
+  onChange={handleChange}
+  required
+/>
 
-        <label htmlFor="salary">Salary</label>
-        <input
-          id="salary"
-          name="salary"
-          value={formData.salary || ""}
-          onChange={handleChange}
-        />
+       <label htmlFor="salaryMin">Minimum Salary (INR per year) *</label>
+<input
+  id="salaryMin"
+  name="salaryMin"
+  type="number"
+  min="0"
+  value={formData.salaryMin}
+  onChange={handleChange}
+  required
+/>
+
+<label htmlFor="salaryMax">Maximum Salary (INR per year) *</label>
+<input
+  id="salaryMax"
+  name="salaryMax"
+  type="number"
+  min="0"
+  value={formData.salaryMax}
+  onChange={handleChange}
+  required
+/>
 
         <label htmlFor="skills">Skills</label>
         <input
