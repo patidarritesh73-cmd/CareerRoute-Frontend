@@ -1,10 +1,13 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
+import { useAuth } from "../hooks/useAuth";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { refreshSession } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,12 +32,17 @@ function Login() {
       });
 
       localStorage.setItem("careerconnect_token", result.token);
-      localStorage.setItem(
-        "careerconnect_user",
-        JSON.stringify(result.data)
-      );
+      const user = await refreshSession({ force: true });
 
-      navigate("/dashboard");
+      if (!user) {
+        setError("Unable to validate your session. Please try signing in again.");
+        return;
+      }
+
+      const destination =
+        location.state?.from?.pathname ||
+        (["recruiter", "admin"].includes(user.role) ? "/dashboard" : "/jobs");
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message || "Login failed.");
     } finally {

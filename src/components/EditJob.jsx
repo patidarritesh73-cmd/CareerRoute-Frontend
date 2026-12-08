@@ -10,6 +10,7 @@ function EditJob() {
 
   const [formData, setFormData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [companies, setCompanies] = useState([]);
 const [companiesLoading, setCompaniesLoading] = useState(true);
@@ -79,6 +80,8 @@ const [companyError, setCompanyError] = useState("");
     !formData.location.trim() ||
     formData.experienceMin === "" ||
     formData.experienceMax === "" ||
+    formData.salaryMin === "" ||
+    formData.salaryMax === "" ||
     !formData.description.trim()
   ) {
     setError("Please fill in all required fields.");
@@ -128,13 +131,13 @@ const [companyError, setCompanyError] = useState("");
   };
 
   try {
-    setLoading(true);
+    setSaving(true);
     await updateJob(jobId, updatedData);
     navigate("/jobs");
   } catch (err) {
     setError(err.message || "Failed to update job.");
   } finally {
-    setLoading(false);
+    setSaving(false);
   }
 }
 
@@ -142,7 +145,7 @@ const [companyError, setCompanyError] = useState("");
     return <p>Loading job details...</p>;
   }
 
-  if (error) {
+  if (error && !formData) {
     return (
       <div>
         <p role="alert">{error}</p>
@@ -217,14 +220,28 @@ const [companyError, setCompanyError] = useState("");
           <option value="Freelance">Freelance</option>
         </select>
 
-        <label htmlFor="experience">Experience (years)</label>
+        <label htmlFor="experienceMin">Minimum Experience (years) *</label>
 <input
-  id="experience"
-  name="experience"
+  id="experienceMin"
+  name="experienceMin"
   type="number"
   min="0"
+  max="50"
   step="0.5"
-  value={formData.experience ?? ""}
+  value={formData.experienceMin}
+  onChange={handleChange}
+  required
+/>
+
+<label htmlFor="experienceMax">Maximum Experience (years) *</label>
+<input
+  id="experienceMax"
+  name="experienceMax"
+  type="number"
+  min="0"
+  max="50"
+  step="0.5"
+  value={formData.experienceMax}
   onChange={handleChange}
   required
 />
@@ -270,8 +287,8 @@ const [companyError, setCompanyError] = useState("");
           required
         />
 
-        <button type="submit" disabled={loading}>
-  {loading ? "Saving Changes..." : "Save Changes"}
+        <button type="submit" disabled={saving}>
+  {saving ? "Saving Changes..." : "Save Changes"}
 </button>
       </form>
 

@@ -1,11 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { getJobById } from "../services/jobService";
 
 function JobDetails() {
   const { jobId } = useParams();
-  const navigate = useNavigate();
 
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,12 +41,6 @@ function JobDetails() {
       isActive = false;
     };
   }, [jobId]);
-
-  function handleApply() {
-  navigate(
-    `/candidates/new?jobId=${encodeURIComponent(job._id)}`
-  );
-}
 
   if (loading) {
     return <p>Loading job details...</p>;
@@ -91,7 +84,22 @@ function JobDetails() {
       <p>Skills: {job.skills?.join(", ")}</p>
       <p>Description: {job.description}</p>
 
-      <button onClick={handleApply}>Apply for Job</button>
+      {job.status === "Open" ? (
+        <section
+          className="application-unavailable"
+          aria-labelledby="application-unavailable-title"
+        >
+          <h2 id="application-unavailable-title">
+            Online applications temporarily unavailable
+          </h2>
+          <p role="status">
+            Online applications are temporarily unavailable. No application has
+            been submitted. Please check back later.
+          </p>
+        </section>
+      ) : (
+        <p>This job is no longer accepting applications.</p>
+      )}
 
       <p>
         <Link to="/jobs">Back to Jobs</Link>

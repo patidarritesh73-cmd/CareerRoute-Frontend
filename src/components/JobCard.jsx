@@ -1,12 +1,14 @@
 
 import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 function JobCard({ job, onDelete, deleting }) {
-    const userData = localStorage.getItem("careerconnect_user");
-  const user = userData ? JSON.parse(userData) : null;
+  const { user } = useAuth();
 
   const canManageJobs =
-    user && ["recruiter", "admin"].includes(user.role);
+    user &&
+    (user.role === "admin" ||
+      (user.role === "recruiter" && String(job.createdBy) === user.id));
   return (
     <div className="job-card">
       <h2>{job.title}</h2>

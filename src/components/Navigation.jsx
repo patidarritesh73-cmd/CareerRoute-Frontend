@@ -1,17 +1,14 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 import "./Navigation.css";
 
 function Navigation() {
   const navigate = useNavigate();
-
-const token = localStorage.getItem("careerconnect_token");
-const userData = localStorage.getItem("careerconnect_user");
+  const { user, logout } = useAuth();
 
 function handleLogout() {
-  localStorage.removeItem("careerconnect_token");
-  localStorage.removeItem("careerconnect_user");
-
+  logout();
   navigate("/login");
 }
   return (
@@ -20,19 +17,27 @@ function handleLogout() {
         Home
       </NavLink>
 
-      <NavLink to="/dashboard" className="nav-link">
-        Dashboard
-      </NavLink>
-
       <NavLink to="/jobs" className="nav-link">
         Jobs
       </NavLink>
 
-      <NavLink to="/candidates" className="nav-link">
-        Candidates
-      </NavLink>
+      {user && ["recruiter", "admin"].includes(user.role) && (
+        <>
+          <NavLink to="/dashboard" className="nav-link">
+            Dashboard
+          </NavLink>
 
-      {token && userData ? (
+          <NavLink to="/candidates" className="nav-link">
+            Candidates
+          </NavLink>
+
+          <NavLink to="/applications" className="nav-link">
+            Applications
+          </NavLink>
+        </>
+      )}
+
+      {user ? (
   <button
     type="button"
     className="nav-link"

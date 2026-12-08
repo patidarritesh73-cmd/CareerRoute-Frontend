@@ -274,6 +274,36 @@
   box-shadow: var(--shadow-card);
 }
 
+.application-unavailable {
+  width: min(100%, 760px);
+  margin: 20px auto;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid #dce5ff;
+  border-left: 4px solid var(--color-primary);
+  border-radius: 13px;
+  background: #f5f7ff;
+}
+
+.job-details .application-unavailable {
+  margin: 24px 0 0;
+}
+
+.application-unavailable h1,
+.application-unavailable h2 {
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+}
+
+.application-unavailable p {
+  margin-bottom: 16px;
+}
+
+.application-unavailable a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  font-weight: 650;
+}
+
 .job-details h1 {
   margin-bottom: 22px;
 }
@@ -401,6 +431,10 @@ form + p {
   .job-card,
   .candidate-card {
     padding: 20px;
+  }
+
+  .application-unavailable {
+    padding: 19px;
   }
 
   form > button + button {

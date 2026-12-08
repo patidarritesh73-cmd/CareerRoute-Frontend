@@ -1,37 +1,31 @@
 
 import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 function ProtectedRoute({ children, allowedRoles }) {
   const location = useLocation();
+  const { user, loading, sessionError } = useAuth();
 
-  const token = localStorage.getItem("careerconnect_token");
-  const userData = localStorage.getItem("careerconnect_user");
+  if (loading) {
+    return <p role="status">Validating your session...</p>;
+  }
 
-  if (!token || !userData) {
+  if (sessionError) {
     return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
+      <div role="alert">
+        <p>{sessionError}</p>
+        <button type="button" onClick={() => window.location.reload()}>
+          Retry
+        </button>
+      </div>
     );
   }
 
-  let user;
-
-  try {
-    user = JSON.parse(userData);
-  } catch {
-    localStorage.removeItem("careerconnect_token");
-    localStorage.removeItem("careerconnect_user");
-
-    return <Navigate to="/login" replace />;
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (
-    allowedRoles &&
-    !allowedRoles.includes(user.role)
-  ) {
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to="/" replace />;
   }
 

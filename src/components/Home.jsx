@@ -1,7 +1,12 @@
 
 import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 function Home() {
+  const { user } = useAuth();
+  const canManageRecords =
+    user && ["recruiter", "admin"].includes(user.role);
+
   return (
     <div className="home-page">
       <section className="hero">
@@ -13,10 +18,14 @@ function Home() {
 
         <div className="home-actions">
           <Link to="/jobs">Explore Jobs</Link>
-          {" | "}
-          <Link to="/candidates">View Candidates</Link>
-          {" | "}
-          <Link to="/dashboard">Dashboard</Link>
+          {canManageRecords && (
+            <>
+              {" | "}
+              <Link to="/candidates">Manage Candidates</Link>
+              {" | "}
+              <Link to="/dashboard">Dashboard</Link>
+            </>
+          )}
         </div>
       </section>
 

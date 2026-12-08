@@ -1,38 +1,23 @@
 
-import API_BASE_URL from "../config/api";
+import { apiRequest } from "./apiClient";
 
 export async function registerUser(userData) {
-  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+  return apiRequest("/auth/register", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(userData),
+    auth: false,
+    body: userData,
   });
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.message || "Registration failed.");
-  }
-
-  return result;
 }
 
 export async function loginUser(credentials) {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+  return apiRequest("/auth/login", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(credentials),
+    auth: false,
+    body: credentials,
   });
+}
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.message || "Login failed.");
-  }
-
-  return result;
+export async function getCurrentUser() {
+  const result = await apiRequest("/auth/me");
+  return result.data;
 }

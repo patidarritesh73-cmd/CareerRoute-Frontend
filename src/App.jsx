@@ -3,10 +3,10 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Link,
 } from "react-router-dom";
 
 import Navigation from "./components/Navigation";
+import { AuthProvider } from "./context/AuthContext";
 import AddJob from "./components/AddJob";
 import EditJob from "./components/EditJob";
 import Home from "./components/Home";
@@ -23,27 +23,16 @@ import ProtectedRoute from "./components/ProtectedRoute";
 function App() {
   return (
     <BrowserRouter>
-      <nav>
-        <Link to="/">Home</Link>{" | "}
-        <Link to="/dashboard">Dashboard</Link>{" | "}
-        <Link to="/jobs">Jobs</Link>{" | "}
-        <Link to="/candidates">Candidates</Link>{" | "}
-        {" | "}
-<Link to="/applications">Applications</Link>
-        <Link to="/candidates/new">New Candidate</Link>{" | "}
-        <Link to="/login">Login</Link>{" | "}
-        <Link to="/register">Register</Link>
-      </nav>
+      <AuthProvider>
+        <Navigation />
 
-      <Navigation />
-
-      <Routes>
+        <Routes>
         {/* Home and Dashboard */}
         <Route path="/" element={<Home />} />
         <Route
   path="/dashboard"
   element={
-    <ProtectedRoute>
+    <ProtectedRoute allowedRoles={["recruiter", "admin"]}>
       <Dashboard />
     </ProtectedRoute>
   }
@@ -107,7 +96,8 @@ function App() {
 
         {/* Unknown URL */}
         <Route path="*" element={<NotFound />} />
-      </Routes>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

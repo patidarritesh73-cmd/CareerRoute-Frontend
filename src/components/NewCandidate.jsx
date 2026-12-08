@@ -1,11 +1,13 @@
 
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createCandidate } from "../services/candidateService";
-import { createApplication } from "../services/applicationService";
+import { useAuth } from "../hooks/useAuth";
+
 function NewCandidate() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { user, loading } = useAuth();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -15,7 +17,6 @@ function NewCandidate() {
     location: "",
   });
   const jobId = searchParams.get("jobId");
-const [createdCandidateId, setCreatedCandidateId] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -28,86 +29,96 @@ const [createdCandidateId, setCreatedCandidateId] = useState("");
     }));
   }
 
-  
-async function handleSubmit(event) {
-  event.preventDefault();
-  setError("");
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
 
-  if (
-    !formData.name.trim() ||
-    !formData.email.trim() ||
-    !formData.phone.trim() ||
-    formData.experience === "" ||
-    !formData.location.trim()
-  ) {
-    setError("Please fill in all fields.");
-    return;
-  }
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      formData.experience === "" ||
+      !formData.location.trim()
+    ) {
+      setError("Please fill in all fields.");
+      return;
+    }
 
-  if (formData.name.trim().length < 2) {
-    setError("Name must contain at least 2 characters.");
-    return;
-  }
+    if (formData.name.trim().length < 2) {
+      setError("Name must contain at least 2 characters.");
+      return;
+    }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-    setError("Please enter a valid email address.");
-    return;
-  }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
 
-  if (!/^\d{10}$/.test(formData.phone)) {
-    setError("Phone number must contain exactly 10 digits.");
-    return;
-  }
+    if (!/^\d{10}$/.test(formData.phone)) {
+      setError("Phone number must contain exactly 10 digits.");
+      return;
+    }
 
-  if (
-    !Number.isFinite(Number(formData.experience)) ||
-    Number(formData.experience) < 0 ||
-    Number(formData.experience) > 50
-  ) {
-    setError("Experience must be between 0 and 50 years.");
-    return;
-  }
+    if (
+      !Number.isFinite(Number(formData.experience)) ||
+      Number(formData.experience) < 0 ||
+      Number(formData.experience) > 50
+    ) {
+      setError("Experience must be between 0 and 50 years.");
+      return;
+    }
 
-  let candidateId = createdCandidateId;
+    try {
+      setSaving(true);
 
-  try {
-    setSaving(true);
-
-    // Create candidate only if it does not already exist
-    if (!candidateId) {
-      const candidate = await createCandidate({
+      await createCandidate({
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
         experience: Number(formData.experience),
         location: formData.location.trim(),
       });
-
-      candidateId = candidate._id;
-      setCreatedCandidateId(candidateId);
-    }
-
-    // Create job application when jobId is available
-    if (jobId) {
-      await createApplication({
-        candidateId,
-        jobId,
-      });
-    }
-
-    navigate("/candidates");
-  } catch (err) {
-    if (candidateId && jobId) {
-      setError(
-        `Candidate created, but application submission failed: ${err.message}. Click the submit button again to retry.`
-      );
-    } else {
+      navigate("/candidates");
+    } catch (err) {
       setError(err.message || "Failed to add candidate.");
+    } finally {
+      setSaving(false);
     }
-  } finally {
-    setSaving(false);
   }
-}
+
+  if (jobId) {
+    return (
+      <section
+        className="application-unavailable"
+        aria-labelledby="application-unavailable-title"
+      >
+        <h1 id="application-unavailable-title">
+          Online applications temporarily unavailable
+        </h1>
+        <p role="status">
+          Online applications are temporarily unavailable. No application has
+          been submitted. Please check back later.
+        </p>
+        <Link to={`/jobs/${encodeURIComponent(jobId)}`}>
+          Return to job details
+        </Link>
+      </section>
+    );
+  }
+
+  if (!jobId && loading) {
+    return <p role="status">Validating your session...</p>;
+  }
+
+  if (!jobId && !["recruiter", "admin"].includes(user?.role)) {
+    return (
+      <div>
+        <h1>Candidate registration</h1>
+        <p>Sign in as a recruiter to add a candidate profile.</p>
+        <Link to="/login">Go to login</Link>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -177,7 +188,7 @@ async function handleSubmit(event) {
         </div>
 
         <button type="submit" disabled={saving}>
-         {saving ? "Submitting..." : jobId ? "Submit Application" : "Add Candidate"}
+          {saving ? "Adding Candidate..." : "Add Candidate"}
         </button>
 
         <button

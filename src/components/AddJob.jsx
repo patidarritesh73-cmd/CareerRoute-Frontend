@@ -68,6 +68,8 @@ const experienceMin = Number(formData.experienceMin);
 const experienceMax = Number(formData.experienceMax);
 
 if (
+  !Number.isFinite(experienceMin) ||
+  !Number.isFinite(experienceMax) ||
   experienceMin < 0 ||
   experienceMax < experienceMin ||
   experienceMax > 50
@@ -83,7 +85,7 @@ if (
   !formData.salaryMax ||
   !Number.isFinite(salaryMin) ||
   !Number.isFinite(salaryMax) ||
-  salaryMin <= 0 ||
+  salaryMin < 0 ||
   salaryMax < salaryMin
 ) {
   setError("Please enter a valid salary range.");

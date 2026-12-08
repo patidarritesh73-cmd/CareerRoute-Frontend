@@ -22,7 +22,7 @@ setCandidates(response.data);
 setTotalCandidates(response.total);
 setTotalPages(response.pagination.totalPages);
       } catch (err) {
-        setError("Failed to load candidates.");
+        setError(err.message || "Failed to load candidates.");
       } finally {
         setLoading(false);
       }
