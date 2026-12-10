@@ -18,6 +18,19 @@ export async function createCandidate(candidateData) {
   return result.data;
 }
 
+export async function getMyCandidateProfile() {
+  const result = await apiRequest("/candidates/me");
+  return result.data;
+}
+
+export async function saveMyCandidateProfile(profileData) {
+  const result = await apiRequest("/candidates/me", {
+    method: "PUT",
+    body: profileData,
+  });
+  return result.data;
+}
+
 export async function updateCandidate(candidateId, updatedData) {
   const result = await apiRequest(`/candidates/${candidateId}`, {
     method: "PUT",

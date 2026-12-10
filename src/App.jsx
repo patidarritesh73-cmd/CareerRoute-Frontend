@@ -20,6 +20,9 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 import NotFound from "./components/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
+import CandidateDashboard from "./components/CandidateDashboard";
+import SavedJobs from "./components/SavedJobs";
+import ApplyForJob from "./components/ApplyForJob";
 function App() {
   return (
     <BrowserRouter>
@@ -57,6 +60,14 @@ function App() {
   }
 />
         <Route path="/jobs/:jobId" element={<JobDetails />} />
+        <Route
+          path="/jobs/:jobId/apply"
+          element={
+            <ProtectedRoute allowedRoles={["candidate"]}>
+              <ApplyForJob />
+            </ProtectedRoute>
+          }
+        />
         
         
         {/* Candidates */}
@@ -93,6 +104,22 @@ function App() {
         {/* Authentication */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route
+          path="/candidate"
+          element={
+            <ProtectedRoute allowedRoles={["candidate"]}>
+              <CandidateDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/saved-jobs"
+          element={
+            <ProtectedRoute allowedRoles={["candidate"]}>
+              <SavedJobs />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Unknown URL */}
         <Route path="*" element={<NotFound />} />

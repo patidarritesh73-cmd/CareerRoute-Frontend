@@ -2,9 +2,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getJobById } from "../services/jobService";
+import { useAuth } from "../hooks/useAuth";
+import SaveJobButton from "./SaveJobButton";
 
 function JobDetails() {
   const { jobId } = useParams();
+  const { user, loading: authLoading } = useAuth();
 
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -85,17 +88,28 @@ function JobDetails() {
       <p>Description: {job.description}</p>
 
       {job.status === "Open" ? (
-        <section
-          className="application-unavailable"
-          aria-labelledby="application-unavailable-title"
-        >
-          <h2 id="application-unavailable-title">
-            Online applications temporarily unavailable
-          </h2>
-          <p role="status">
-            Online applications are temporarily unavailable. No application has
-            been submitted. Please check back later.
-          </p>
+        <section aria-label="Job actions">
+          {!authLoading && user?.role === "candidate" && (
+            <>
+              <Link className="button-link" to={`/jobs/${job._id}/apply`}>
+                Apply
+              </Link>
+              <SaveJobButton jobId={job._id} />
+            </>
+          )}
+          {!authLoading && !user && (
+            <p>
+              <Link
+                to="/login"
+                state={{ from: { pathname: `/jobs/${job._id}/apply` } }}
+              >
+                Sign in as a candidate to apply
+              </Link>
+            </p>
+          )}
+          {user && user.role !== "candidate" && (
+            <p>Candidate accounts can apply to this job.</p>
+          )}
         </section>
       ) : (
         <p>This job is no longer accepting applications.</p>

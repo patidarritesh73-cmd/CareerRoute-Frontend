@@ -1,6 +1,6 @@
 # CareerConnect Frontend
 
-CareerConnect is a React job portal for browsing jobs, with recruiter/admin tools for managing jobs, candidates, and applications.
+CareerConnect is a React job portal for browsing and saving jobs, submitting candidate applications, and recruiter/admin tools for managing jobs, candidates, and applications.
 
 - Live frontend: https://career-route-frontend.vercel.app/
 - Frontend repository: https://github.com/patidarritesh73-cmd/CareerRoute-Frontend
@@ -8,11 +8,11 @@ CareerConnect is a React job portal for browsing jobs, with recruiter/admin tool
 
 ## Features
 
-- Public job browsing, job details, search, location filtering, and pagination.
-- Public application submission is intentionally disabled. The job details page displays an unavailable notice, and no application is submitted through the public form.
+- Public job browsing and details, with search, company, employment, experience, salary, sorting, and pagination filters.
 - Candidate registration and login with JWT authentication.
+- Candidate profile setup, authenticated job applications, application history/status tracking, and saved jobs.
 - Session validation against `/api/auth/me`, role-protected routes, and automatic local logout on `401`.
-- Recruiter/admin dashboard, job management, candidate management, and application status management.
+- Recruiter/admin dashboards, owned-job management, candidate management, and application review/status management.
 - Shared API response handling for JSON and non-JSON errors, network failures, and Render cold starts.
 - Responsive layouts, loading feedback, and accessible form labels.
 
@@ -48,6 +48,7 @@ Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to the backend A
 
 ```bash
 npm run dev
+npm test
 npm run lint
 npm run build
 ```
@@ -56,9 +57,9 @@ The `.env.local` file is ignored by Git. Never put secrets in Vite environment v
 
 ## Authentication and access
 
-Registration creates a candidate account. A successful login stores the JWT in browser storage and loads the current role from the backend. Protected pages require a valid session; recruiter/admin tools additionally require an allowed role. A `401` clears the local session. Logout clears browser storage; JWTs are otherwise stateless and expire according to the backend configuration.
+Registration creates a candidate account. A successful login stores the JWT in browser storage and loads the current role from the backend. Candidates complete their profile before applying; application identity is taken from the authenticated account, and candidates can review their own application history and saved jobs. Protected pages require a valid session; recruiter/admin tools additionally require an allowed role. A `401` clears the local session. Logout clears browser storage; JWTs are otherwise stateless and expire according to the backend configuration.
 
-Recruiter/admin accounts must be provisioned securely outside public registration. Public application submission is intentionally disabled; the job details page tells visitors that online applications are unavailable. The public form does not create candidate or application records.
+Recruiter/admin accounts must be provisioned securely outside public registration. Application submission is available only to authenticated candidate accounts with a completed candidate profile. The API rejects duplicate applications and does not accept a client-supplied candidate identity.
 
 ## Deployment
 

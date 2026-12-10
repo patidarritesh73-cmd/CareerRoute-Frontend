@@ -219,6 +219,51 @@
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
+.button-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 9px;
+  color: #fff;
+  background: var(--color-primary);
+  font-weight: 650;
+}
+
+.button-link:hover {
+  color: #fff;
+  background: var(--color-primary-dark);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.record-list {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding-left: 22px;
+}
+
+.record-list li {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.record-list button {
+  min-height: 34px;
+  margin-left: 14px;
+  padding: 6px 11px;
+}
+
 .job-card:hover,
 .candidate-card:hover {
   border-color: #cbd6f3;

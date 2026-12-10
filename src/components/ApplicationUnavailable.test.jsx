@@ -44,6 +44,7 @@ async function renderRoute(initialEntry, user = null) {
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
             <Route path="/jobs/:jobId" element={<JobDetails />} />
+            <Route path="/login" element={<p>Sign in to continue</p>} />
             <Route path="/candidates/new" element={<NewCandidate />} />
           </Routes>
         </MemoryRouter>
@@ -55,7 +56,7 @@ async function renderRoute(initialEntry, user = null) {
   return container;
 }
 
-describe("temporarily unavailable public applications", () => {
+describe("candidate job application entry points", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getJobById.mockResolvedValue({
@@ -81,35 +82,23 @@ describe("temporarily unavailable public applications", () => {
     document.body.replaceChildren();
   });
 
-  it("keeps open job details public while replacing the Apply action with an accessible notice", async () => {
+  it("keeps job details public and directs visitors to sign in before applying", async () => {
     const container = await renderRoute("/jobs/job-123");
 
     expect(container.textContent).toContain("Frontend Developer");
-    expect(container.textContent).toContain(
-      "Online applications temporarily unavailable"
-    );
-    expect(container.textContent).toContain("No application has been submitted.");
-    expect(container.querySelector('[role="status"]')).not.toBeNull();
-    expect(container.querySelector("button")).toBeNull();
+    expect(container.textContent).toContain("Sign in as a candidate to apply");
+    expect(container.querySelector('a[href="/login"]')).not.toBeNull();
     expect(container.textContent).toContain("Back to Jobs");
     expect(getJobById).toHaveBeenCalledWith("job-123");
     expect(createApplication).not.toHaveBeenCalled();
   });
 
-  it("blocks direct public application-form links without submitting or reporting success", async () => {
+  it("redirects direct application-form links to login without submitting", async () => {
     const container = await renderRoute(
       "/candidates/new?jobId=job-123",
-      { role: "candidate" }
     );
 
-    expect(container.textContent).toContain(
-      "Online applications temporarily unavailable"
-    );
-    expect(container.textContent).toContain("No application has been submitted.");
-    expect(container.textContent).not.toContain("Application submitted");
-    expect(container.querySelector('[role="status"]')).not.toBeNull();
-    expect(container.querySelector("form")).toBeNull();
-    expect(container.textContent).toContain("Return to job details");
+    expect(container.textContent).toContain("Sign in to continue");
     expect(createApplication).not.toHaveBeenCalled();
     expect(createCandidate).not.toHaveBeenCalled();
   });

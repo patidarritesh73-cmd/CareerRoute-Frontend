@@ -37,6 +37,17 @@ function handleLogout() {
         </>
       )}
 
+      {user?.role === "candidate" && (
+        <>
+          <NavLink to="/candidate" className="nav-link">
+            My dashboard
+          </NavLink>
+          <NavLink to="/saved-jobs" className="nav-link">
+            Saved jobs
+          </NavLink>
+        </>
+      )}
+
       {user ? (
   <button
     type="button"

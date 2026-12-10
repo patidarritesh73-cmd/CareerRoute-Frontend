@@ -18,6 +18,14 @@ function Home() {
 
         <div className="home-actions">
           <Link to="/jobs">Explore Jobs</Link>
+          {user?.role === "candidate" && (
+            <>
+              {" | "}
+              <Link to="/candidate">My Dashboard</Link>
+              {" | "}
+              <Link to="/saved-jobs">Saved Jobs</Link>
+            </>
+          )}
           {canManageRecords && (
             <>
               {" | "}
@@ -33,10 +41,10 @@ function Home() {
         <h2>What You Can Do</h2>
 
         <ul>
-          <li>Browse and search job opportunities.</li>
-          <li>Add, edit, and delete job listings.</li>
-          <li>Manage candidate profiles.</li>
-          <li>View job and candidate statistics.</li>
+          <li>Browse jobs with search, filters, sorting, and pagination.</li>
+          <li>Save opportunities and submit candidate applications.</li>
+          <li>Track application status from your candidate dashboard.</li>
+          <li>Recruiters manage owned jobs and review their applications.</li>
         </ul>
       </section>
     </div>

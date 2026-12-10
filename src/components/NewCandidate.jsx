@@ -1,6 +1,11 @@
 
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { createCandidate } from "../services/candidateService";
 import { useAuth } from "../hooks/useAuth";
 
@@ -86,28 +91,28 @@ function NewCandidate() {
     }
   }
 
-  if (jobId) {
-    return (
-      <section
-        className="application-unavailable"
-        aria-labelledby="application-unavailable-title"
-      >
-        <h1 id="application-unavailable-title">
-          Online applications temporarily unavailable
-        </h1>
-        <p role="status">
-          Online applications are temporarily unavailable. No application has
-          been submitted. Please check back later.
-        </p>
-        <Link to={`/jobs/${encodeURIComponent(jobId)}`}>
-          Return to job details
-        </Link>
-      </section>
-    );
+  if (loading) {
+    return <p role="status">Validating your session...</p>;
   }
 
-  if (!jobId && loading) {
-    return <p role="status">Validating your session...</p>;
+  if (jobId) {
+    if (user?.role === "candidate") {
+      return <Navigate to={`/jobs/${encodeURIComponent(jobId)}/apply`} replace />;
+    }
+
+    if (!user) {
+      return (
+        <Navigate
+          to="/login"
+          replace
+          state={{
+            from: { pathname: `/jobs/${encodeURIComponent(jobId)}/apply` },
+          }}
+        />
+      );
+    }
+
+    return <Navigate to={`/jobs/${encodeURIComponent(jobId)}`} replace />;
   }
 
   if (!jobId && !["recruiter", "admin"].includes(user?.role)) {
